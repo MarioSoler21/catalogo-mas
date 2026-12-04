@@ -34,7 +34,8 @@ export default function CatalogNav({
   }, [activeChip]);
 
   return (
-    <nav className="nav" id="catalogo" aria-label="Categorías">
+    <nav className="nav" aria-label="Categorías">
+      <div className="nav-in">
       <div className={`search${input ? " has" : ""}`}>
         <SearchIcon />
         <input
@@ -81,6 +82,7 @@ export default function CatalogNav({
             </button>
           ))}
         </div>
+      </div>
       </div>
     </nav>
   );

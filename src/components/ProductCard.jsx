@@ -15,9 +15,10 @@ function Highlight({ text, query }) {
   );
 }
 
-function Tag({ p }) {
+export function Tag({ p }) {
+  if (p.nuevo) return <span className="tag new">Nuevo</span>;
   if (p.price === null) return null;
-  if (p.price === CHEAPEST) return <span className="tag o">Más barato</span>;
+  if (p.price === CHEAPEST) return <span className="tag deal">Más barato</span>;
   if (p.unit !== "libra") return <span className="tag">Por {p.unit}</span>;
   return null;
 }
@@ -47,27 +48,30 @@ export default function ProductCard({ p, index, query, onOpen }) {
 
   return (
     <button ref={ref} className={`card${shown ? " in" : ""}`} aria-label={p.name} onClick={() => onOpen(p.i)}>
-      <Tag p={p} />
-      <div className="ph">
+      <div className={`ph ${p.fit}`}>
+        <Tag p={p} />
         <img src={p.img} alt={p.name} loading="lazy" decoding="async" width="450" height="450" />
       </div>
       <div className="info">
         <h3>
           <Highlight text={p.name} query={query} />
         </h3>
-        {p.price === null ? (
-          <div className="price ask">
-            <b>Consultar precio</b>
-          </div>
-        ) : (
-          <div className="price">
-            <b>
-              <sup>L</sup>
-              {fmt(p.price)}
-            </b>
-            <span>/ {p.unit}</span>
-          </div>
-        )}
+        <div className="price-row">
+          {p.price === null ? (
+            <div className="price ask">
+              <b>Consultar precio</b>
+            </div>
+          ) : (
+            <div className="price">
+              <b>
+                <sup>L</sup>
+                {fmt(p.price)}
+              </b>
+              <span>/{p.unit === "libra" ? "lb" : p.unit}</span>
+            </div>
+          )}
+          <span className="go" aria-hidden="true">+</span>
+        </div>
       </div>
     </button>
   );

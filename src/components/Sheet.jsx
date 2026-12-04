@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { PHONES, WA, catById } from "../data.js";
 import { fmt, stepFor, unitLabel, waLink } from "../utils.js";
+import { Tag } from "./ProductCard.jsx";
 import { ChevronLeft, ChevronRight, CloseIcon, PhoneIcon, WhatsAppIcon } from "./Icons.jsx";
 
 const DRAG_CLOSE_PX = 110;
 const SWIPE_PX = 50;
 const DESKTOP_PX = 760;
+const QUICK = { libra: [1, 2, 5, 10], otro: [1, 2, 3, 5] };
 
 export default function Sheet({ product: p, open, position, total, onPrev, onNext, onClose }) {
   const sheetRef = useRef(null);
@@ -111,6 +113,12 @@ export default function Sheet({ product: p, open, position, total, onPrev, onNex
     navigator.vibrate?.(8);
   };
 
+  const pickQty = (n) => {
+    setQty(n);
+    navigator.vibrate?.(8);
+  };
+  const quick = p?.unit === "libra" ? QUICK.libra : QUICK.otro;
+
   const unit = p ? unitLabel(p, qty) : "";
   const amount = p?.price ? fmt(+(p.price * qty).toFixed(2)) : "";
   const waMsg = !p
@@ -162,16 +170,22 @@ export default function Sheet({ product: p, open, position, total, onPrev, onNex
 
         {p && (
           <div className="s-body">
-            <div className="s-cat">{catById(p.cat).name}</div>
-            <h3 className="cond" id="sName">
+            <div className="s-cat">
+              {catById(p.cat).name}
+              {p.nuevo && <Tag p={p} />}
+            </div>
+            <h3 id="sName">
               {p.name}
             </h3>
             <div className="s-price">
               {p.price === null ? (
-                <b style={{ fontSize: 28, color: "var(--orange-deep)" }}>Consultar precio</b>
+                <b className="ask">Consultar precio</b>
               ) : (
                 <>
-                  <b>L {fmt(p.price)}</b>
+                  <b>
+                    <sup>L</sup>
+                    {fmt(p.price)}
+                  </b>
                   <span>/ {p.unit}</span>
                 </>
               )}
@@ -184,7 +198,7 @@ export default function Sheet({ product: p, open, position, total, onPrev, onNex
                   <label>
                     ¿Cuánto necesitás?<small>Cálculo aproximado al detalle</small>
                   </label>
-                  <div className="step">
+                  <div className="stepper">
                     <button onClick={() => changeQty(-1)} aria-label="Menos">
                       −
                     </button>
@@ -195,6 +209,13 @@ export default function Sheet({ product: p, open, position, total, onPrev, onNex
                       +
                     </button>
                   </div>
+                </div>
+                <div className="quick" role="group" aria-label="Cantidades rápidas">
+                  {quick.map((n) => (
+                    <button key={n} className={qty === n ? "on" : ""} onClick={() => pickQty(n)}>
+                      {n} {unitLabel(p, n)}
+                    </button>
+                  ))}
                 </div>
                 <div className="calc-total">
                   <span>Total estimado</span>

@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CATS, CHEAPEST, PRODUCTS, WA, catById } from "./data.js";
 import { fmt, norm, waLink } from "./utils.js";
 import Hero from "./components/Hero.jsx";
+import Ticker from "./components/Ticker.jsx";
+import CategoryTiles from "./components/CategoryTiles.jsx";
+import HowToOrder from "./components/HowToOrder.jsx";
 import CatalogNav from "./components/CatalogNav.jsx";
 import Catalog from "./components/Catalog.jsx";
 import Footer from "./components/Footer.jsx";
@@ -10,11 +13,11 @@ import Sheet from "./components/Sheet.jsx";
 
 const GENERAL_WA = waLink(WA, "¡Hola Distribuidora MAS! Vi el catálogo y quiero hacer una consulta.");
 const SEARCH_DEBOUNCE_MS = 90;
-const SPY_OFFSET_PX = 180;
+const SPY_OFFSET_PX = 190;
 const SHOW_TOP_AFTER_PX = 900;
 
 export default function App() {
-  const heroRef = useRef(null);
+  const anchorRef = useRef(null);
   const inputRef = useRef(null);
 
   const [input, setInput] = useState("");
@@ -26,7 +29,11 @@ export default function App() {
   const [cur, setCur] = useState(null);
   const [open, setOpen] = useState(false);
 
-  const heroBottom = () => heroRef.current?.offsetHeight ?? 0;
+  // Posición donde empieza el catálogo (justo antes de la barra de búsqueda)
+  const catalogTop = () => {
+    const a = anchorRef.current;
+    return a ? a.offsetTop + a.offsetHeight : 0;
+  };
 
   // ---------- Filtrado ----------
   const visible = useMemo(() => {
@@ -57,7 +64,7 @@ export default function App() {
       firstQuery.current = false;
       return;
     }
-    const top = heroBottom();
+    const top = catalogTop();
     if (window.scrollY > top) window.scrollTo({ top });
   }, [query]);
 
@@ -77,7 +84,7 @@ export default function App() {
       return;
     }
     setCat(id);
-    window.scrollTo({ top: heroBottom(), behavior: "smooth" });
+    window.scrollTo({ top: catalogTop(), behavior: "smooth" });
   };
 
   // ---------- Scroll: botón "arriba" + scroll spy ----------
@@ -127,13 +134,10 @@ export default function App() {
 
   return (
     <>
-      <Hero
-        heroRef={heroRef}
-        waHref={GENERAL_WA}
-        total={PRODUCTS.length}
-        catCount={CATS.length}
-        cheapest={fmt(CHEAPEST)}
-      />
+      <Hero waHref={GENERAL_WA} total={PRODUCTS.length} catCount={CATS.length} cheapest={fmt(CHEAPEST)} />
+      <Ticker />
+      <CategoryTiles onPick={onChip} />
+      <div className="anchor" id="catalogo" ref={anchorRef} />
       <CatalogNav
         input={input}
         onInput={setInput}
@@ -148,7 +152,8 @@ export default function App() {
         onSort={setSort}
       />
       <Catalog list={list} sort={sort} query={query.trim()} onOpen={openSheet} />
-      <Footer />
+      <HowToOrder />
+      <Footer waHref={GENERAL_WA} />
       <Fab showTop={showTop} waHref={GENERAL_WA} />
       <Sheet
         product={cur === null ? null : PRODUCTS[cur]}

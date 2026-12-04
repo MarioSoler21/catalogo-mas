@@ -6,12 +6,11 @@ export const PHONES = [
   { tel: "+50489215787", label: "8921-5787" },
 ];
 
-// cover: imagen que representa la categoría en las tarjetas grandes
 export const CATS = [
-  { id: "res-cerdo", name: "Res y cerdo", kicker: "Carnes", cover: "costilla-ibp" },
-  { id: "pollo", name: "Pollo", kicker: "Aves", cover: "pollo-fresco" },
-  { id: "embutidos", name: "Embutidos y lácteos", kicker: "Charcutería", cover: "longaniza-picante" },
-  { id: "congelados", name: "Congelados y empacados", kicker: "Listos para cocinar", cover: "pechuguitas-pollo-rey" },
+  { id: "res-cerdo", name: "Res y cerdo", kicker: "Carnes" },
+  { id: "pollo", name: "Pollo", kicker: "Aves" },
+  { id: "embutidos", name: "Embutidos y lácteos", kicker: "Charcutería" },
+  { id: "congelados", name: "Congelados y empacados", kicker: "Listos para cocinar" },
 ];
 
 /*
@@ -72,4 +71,3 @@ export const PRODUCTS = ITEMS.map((p, i) => ({
 
 export const CHEAPEST = Math.min(...PRODUCTS.filter((p) => p.price).map((p) => p.price));
 export const catById = (id) => CATS.find((c) => c.id === id);
-export const countByCat = (id) => PRODUCTS.filter((p) => p.cat === id).length;

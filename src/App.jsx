@@ -1,17 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CATS, CHEAPEST, PRODUCTS, WA, catById } from "./data.js";
-import { fmt, norm, waLink } from "./utils.js";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CATS, CHEAPEST, PRODUCTS, catById } from "./data.js";
+import { fmt, norm } from "./utils.js";
 import Hero from "./components/Hero.jsx";
-import Ticker from "./components/Ticker.jsx";
-import CategoryTiles from "./components/CategoryTiles.jsx";
-import HowToOrder from "./components/HowToOrder.jsx";
 import CatalogNav from "./components/CatalogNav.jsx";
 import Catalog from "./components/Catalog.jsx";
 import Footer from "./components/Footer.jsx";
 import Fab from "./components/Fab.jsx";
-import Sheet from "./components/Sheet.jsx";
 
-const GENERAL_WA = waLink(WA, "¡Hola Distribuidora MAS! Vi el catálogo y quiero hacer una consulta.");
 const SEARCH_DEBOUNCE_MS = 90;
 const SPY_OFFSET_PX = 190;
 const SHOW_TOP_AFTER_PX = 900;
@@ -26,14 +21,9 @@ export default function App() {
   const [sort, setSort] = useState("cat");
   const [spy, setSpy] = useState("all");
   const [showTop, setShowTop] = useState(false);
-  const [cur, setCur] = useState(null);
-  const [open, setOpen] = useState(false);
 
-  // Posición donde empieza el catálogo (justo antes de la barra de búsqueda)
-  const catalogTop = () => {
-    const a = anchorRef.current;
-    return a ? a.offsetTop + a.offsetHeight : 0;
-  };
+  // Posición donde empieza el catálogo (la barra de búsqueda)
+  const catalogTop = () => anchorRef.current?.offsetTop ?? 0;
 
   // ---------- Filtrado ----------
   const visible = useMemo(() => {
@@ -44,11 +34,9 @@ export default function App() {
   const list = useMemo(() => {
     const l = visible.filter((p) => cat === "all" || p.cat === cat);
     if (sort === "asc") return [...l].sort((a, b) => (a.price ?? 1e9) - (b.price ?? 1e9));
-    // Orden por categoría (igual que las secciones renderizadas)
-    return CATS.flatMap((c) => l.filter((p) => p.cat === c.id));
+    return l;
   }, [visible, cat, sort]);
 
-  const order = useMemo(() => list.map((p) => p.i), [list]);
   const spyMode = sort === "cat" && cat === "all";
   const activeChip = spyMode ? spy : cat;
 
@@ -74,7 +62,7 @@ export default function App() {
     inputRef.current?.focus();
   };
 
-  // ---------- Chips ----------
+  // ---------- Chips de categoría ----------
   const onChip = (id) => {
     if (sort === "cat" && id !== "all" && !query) {
       // Modo scroll: saltar a la sección
@@ -87,7 +75,7 @@ export default function App() {
     window.scrollTo({ top: catalogTop(), behavior: "smooth" });
   };
 
-  // ---------- Scroll: botón "arriba" + scroll spy ----------
+  // ---------- Scroll: botón "arriba" + chip activo según la sección visible ----------
   useEffect(() => {
     const onScroll = () => {
       setShowTop(window.scrollY > SHOW_TOP_AFTER_PX);
@@ -102,42 +90,10 @@ export default function App() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [spyMode]);
 
-  // ---------- Hoja de detalle ----------
-  const openSheet = (i) => {
-    setCur(i);
-    setOpen(true);
-    window.history.pushState({ sheet: 1 }, "");
-  };
-
-  const closeSheet = useCallback(() => {
-    setOpen(false);
-    if (window.history.state?.sheet) window.history.back();
-  }, []);
-
-  useEffect(() => {
-    const onPop = () => setOpen(false);
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
-  }, []);
-
-  const go = useCallback(
-    (d) => {
-      setCur((c) => {
-        const k = order.indexOf(c);
-        return order[(k + d + order.length) % order.length];
-      });
-    },
-    [order]
-  );
-  const prev = useCallback(() => go(-1), [go]);
-  const next = useCallback(() => go(1), [go]);
-
   return (
     <>
-      <Hero waHref={GENERAL_WA} total={PRODUCTS.length} catCount={CATS.length} cheapest={fmt(CHEAPEST)} />
-      <Ticker />
-      <CategoryTiles onPick={onChip} />
-      <div className="anchor" id="catalogo" ref={anchorRef} />
+      <Hero total={PRODUCTS.length} catCount={CATS.length} cheapest={fmt(CHEAPEST)} />
+      <div id="catalogo" ref={anchorRef} />
       <CatalogNav
         input={input}
         onInput={setInput}
@@ -151,19 +107,9 @@ export default function App() {
         sort={sort}
         onSort={setSort}
       />
-      <Catalog list={list} sort={sort} query={query.trim()} onOpen={openSheet} />
-      <HowToOrder />
-      <Footer waHref={GENERAL_WA} />
-      <Fab showTop={showTop} waHref={GENERAL_WA} />
-      <Sheet
-        product={cur === null ? null : PRODUCTS[cur]}
-        open={open}
-        position={order.indexOf(cur) + 1}
-        total={order.length}
-        onPrev={prev}
-        onNext={next}
-        onClose={closeSheet}
-      />
+      <Catalog list={list} sort={sort} query={query.trim()} />
+      <Footer />
+      <Fab showTop={showTop} />
     </>
   );
 }

@@ -1,6 +1,7 @@
+import { GENERAL_WA } from "../utils.js";
 import { ArrowUp, WhatsAppIcon } from "./Icons.jsx";
 
-export default function Fab({ showTop, waHref }) {
+export default function Fab({ showTop }) {
   return (
     <div className="fab">
       <button
@@ -10,7 +11,7 @@ export default function Fab({ showTop, waHref }) {
       >
         <ArrowUp />
       </button>
-      <a className="wa" href={waHref} target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+      <a className="wa" href={GENERAL_WA} target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
         <WhatsAppIcon />
       </a>
     </div>

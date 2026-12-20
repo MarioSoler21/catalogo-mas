@@ -26,8 +26,8 @@ export const CATS = [
 */
 const ITEMS = [
   { cat: "res-cerdo", name: "Carne molida", img: "carne-molida", price: 50, unit: "libra", fit: "c" },
-  { cat: "res-cerdo", name: "Lomo de cerdo", img: "lomo-cerdo", price: 56, unit: "libra", fit: "k" },
-  { cat: "res-cerdo", name: "Pierna de cerdo", img: "pierna-cerdo", price: 62, unit: "libra", fit: "c", nuevo: true },
+  { cat: "res-cerdo", name: "Lomo de cerdo", img: "lomo-cerdo", price: 57, unit: "libra", fit: "k" },
+  { cat: "res-cerdo", name: "Pierna de cerdo", img: "pierna-cerdo", price: 64, unit: "libra", fit: "c", nuevo: true },
   { cat: "res-cerdo", name: "Costilla IBP", img: "costilla-ibp", price: 60, unit: "libra", fit: "c" },
   { cat: "res-cerdo", name: "Chuleta molde", img: "chuleta-molde", price: 44, unit: "libra", fit: "c" },
   { cat: "res-cerdo", name: "Costilla C/ Cheff", img: "costilla-cheff", price: 70, unit: "libra", fit: "k" },
